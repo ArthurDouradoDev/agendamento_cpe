@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastros - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <nav class="bg-blue-900 text-white p-4 shadow-md">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-xl font-bold tracking-tight">
+                <i class="fas fa-shield-alt mr-2"></i> InovaTec | Admin
+            </div>
+            <div class="flex items-center space-x-6">
+                <div class="hidden md:flex space-x-4 text-sm font-medium">
+                    <a href="dashboard-admin.html" class="hover:text-blue-200 transition">Dashboard</a>
+                    <a href="cadastro-admin.html" class="text-blue-200 border-b-2 border-blue-200">Cadastros</a>
+                </div>
+                <div class="bg-blue-800 px-3 py-1.5 rounded-lg flex items-center space-x-2 cursor-pointer">
+                    <i class="fas fa-user-shield"></i>
+                    <span class="text-sm">Admin</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto mt-8 px-4 mb-12">
+
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Cadastros</h1>
+            <p class="text-gray-500 mt-1">Gerencie alunos e docentes do sistema.</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex space-x-1 bg-gray-100 p-1 rounded-xl w-fit mb-8">
+            <button id="tabAlunos" onclick="switchTab('alunos')"
+                class="px-6 py-2.5 rounded-lg text-sm font-bold transition bg-white text-blue-700 shadow-sm">
+                <i class="fas fa-user-graduate mr-2"></i> Alunos
+            </button>
+            <button id="tabDocentes" onclick="switchTab('docentes')"
+                class="px-6 py-2.5 rounded-lg text-sm font-bold transition text-gray-500 hover:text-gray-700">
+                <i class="fas fa-chalkboard-teacher mr-2"></i> Docentes
+            </button>
+        </div>
+
+        <!-- ALUNOS panel -->
+        <div id="panelAlunos" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Form -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sticky top-6">
+                    <h2 class="font-bold text-base text-gray-800 mb-5 flex items-center">
+                        <i class="fas fa-plus-circle text-blue-500 mr-2"></i> Cadastrar Aluno
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Nome completo</label>
+                            <input type="text" id="alunoNome" placeholder="Ex: João Silva"
+                                class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">E-mail</label>
+                            <input type="email" id="alunoEmail" placeholder="aluno@email.com"
+                                class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Telegram</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">@</span>
+                                <input type="text" id="alunoTelegram" placeholder="handle"
+                                    class="w-full border border-gray-200 rounded-lg pl-7 pr-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Turno</label>
+                            <select id="alunoTurno" class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="">Selecione...</option>
+                                <option>Vespertino</option>
+                                <option>Noturno</option>
+                            </select>
+                        </div>
+                        <p id="alunoFormError" class="text-xs text-red-500 hidden">Preencha todos os campos obrigatórios.</p>
+                        <button onclick="addAluno()"
+                            class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-200 text-sm">
+                            Cadastrar Aluno
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <h2 class="font-bold text-base text-gray-800">Alunos Cadastrados</h2>
+                            <span id="alunoCount" class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-semibold">5</span>
+                        </div>
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                            <input type="text" placeholder="Buscar..." oninput="filterList('alunoList', this.value)"
+                                class="border border-gray-200 rounded-lg pl-7 pr-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none w-44">
+                        </div>
+                    </div>
+                    <div id="alunoList" class="divide-y divide-gray-50">
+
+                        <div class="list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition" data-name="João Silva">
+                            <div class="w-9 h-9 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">JS</div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold text-gray-800 text-sm truncate">João Silva</p>
+                                <p class="text-xs text-gray-400 truncate">@joao.silva · Noturno</p>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">Ativo</span>
+                                <button onclick="toggleStatus(this)" class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50" title="Editar">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50" title="Desativar">
+                                    <i class="fas fa-ban text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition" data-name="Victoria R.">
+                            <div class="w-9 h-9 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">VR</div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold text-gray-800 text-sm truncate">Victoria R.</p>
+                                <p class="text-xs text-gray-400 truncate">@vickyr_c · Vespertino</p>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">Ativo</span>
+                                <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50">
+                                    <i class="fas fa-ban text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition" data-name="Julia V.">
+                            <div class="w-9 h-9 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">JV</div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold text-gray-800 text-sm truncate">Julia V.</p>
+                                <p class="text-xs text-gray-400 truncate">@julyviski · Vespertino</p>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">Ativo</span>
+                                <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50">
+                                    <i class="fas fa-ban text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition" data-name="Ana Beatriz">
+                            <div class="w-9 h-9 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">AB</div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold text-gray-800 text-sm truncate">Ana Beatriz</p>
+                                <p class="text-xs text-gray-400 truncate">@ana.b · Noturno</p>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">Ativo</span>
+                                <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50">
+                                    <i class="fas fa-ban text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition" data-name="Malu C.">
+                            <div class="w-9 h-9 bg-pink-100 text-pink-600 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">MC</div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-semibold text-gray-800 text-sm truncate">Malu C.</p>
+                                <p class="text-xs text-gray-400 truncate">@malu.carv · Noturno</p>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">Ativo</span>
+                                <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50">
+                                    <i class="fas fa-ban text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DOCENTES panel (hidden by default) -->
+        <div id="panelDocentes" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Form -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sticky top-6">
+                    <h2 class="font-bold text-base text-gray-800 mb-5 flex items-center">
+                        <i class="fas fa-plus-circle text-blue-500 mr-2"></i> Cadastrar Docente
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Nome completo</label>
+                            <input type="text" id="docenteNome" placeholder="Ex: Rafael Souza"
+                                class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">E-mail</label>
+                            <input type="email" id="docenteEmail" placeholder="docente@email.com"
+                                class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Telegram</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">@</span>
+                                <input type="text" id="docenteTelegram" placeholder="handle"
+                                    class="w-full border border-gray-200 rounded-lg pl-7 pr-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide">Papel</label>
+                            <select id="docentePapel" class="w-full border border-gray-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="">Selecione...</option>
+                                <option>Mentor</option>
+                                <option>Docente</option>
+                                <option>Coordenador</option>
+                            </select>
+                        </div>
+                        <p id="docenteFormError" class="text-xs text-red-500 hidden">Preencha todos os campos obrigatórios.</p>
+                        <button onclick="addDocente()"
+                            class="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-200 text-sm">
+                            Cadastrar Docente
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <h2 class="font-bold text-base text-gray-800">Docentes Cadastrados</h2>
+                            <span id="docenteCount" class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-semibold">4</span>
+                        </div>
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                            <input type="text" placeholder="Buscar..." oninput="filterList('docenteList', this.value)"
+                                class="border border-gray-200 rounded-lg pl-7 pr-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none w-44">
+                        </div>
+                    </div>
+                    <div id="docenteList" class="divide-y divide-gray-50">
+
+                        <div class="list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition" data-name="Rafa">
+                            <div class="w-9 h-9 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">R</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center space-x-2">
+                                    <p class="font-semibold text-gray-800 text-sm">Rafa</p>
+                                    <span class="text-xs bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-medium">Mentor</span>
+                                </div>
+                                <p class="text-xs text-gray-400">@rafa · 11 atendimentos em Abril</p>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <a href="dashboard-docente.html"
+                                   class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50 text-xs" title="Ver agenda">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </a>
+                                <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50" title="Editar">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50" title="Desativar">
+                                    <i class="fas fa-ban text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition" data-name="Letícia">
+                            <div class="w-9 h-9 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">L</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center space-x-2">
+                                    <p class="font-semibold text-gray-800 text-sm">Letícia</p>
+                                    <span class="text-xs bg-purple-50 text-purple-600 px-1.5 py-0.5 rounded font-medium">Docente</span>
+                                </div>
+                                <p class="text-xs text-gray-400">@leticia · 7 atendimentos em Abril</p>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <a href="dashboard-docente.html"
+                                   class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50 text-xs">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </a>
+                                <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50">
+                                    <i class="fas fa-ban text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition" data-name="Heloísa">
+                            <div class="w-9 h-9 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">H</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center space-x-2">
+                                    <p class="font-semibold text-gray-800 text-sm">Heloísa</p>
+                                    <span class="text-xs bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded font-medium">Docente</span>
+                                </div>
+                                <p class="text-xs text-gray-400">@heloisa · 5 atendimentos em Abril</p>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <a href="dashboard-docente.html"
+                                   class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50 text-xs">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </a>
+                                <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50">
+                                    <i class="fas fa-ban text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition" data-name="Larissa">
+                            <div class="w-9 h-9 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">La</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center space-x-2">
+                                    <p class="font-semibold text-gray-800 text-sm">Larissa</p>
+                                    <span class="text-xs bg-orange-50 text-orange-600 px-1.5 py-0.5 rounded font-medium">Mentor</span>
+                                </div>
+                                <p class="text-xs text-gray-400">@larissa · 1 atendimento em Abril</p>
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <a href="dashboard-docente.html"
+                                   class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50 text-xs">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </a>
+                                <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50">
+                                    <i class="fas fa-ban text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Deactivate confirmation modal -->
+    <div id="deactivateModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden transform transition-all scale-95 opacity-0 duration-300" id="deactivateModalContent">
+            <div class="p-7 text-center">
+                <div class="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                    <i class="fas fa-ban text-xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Desativar usuário?</h3>
+                <p class="text-gray-500 text-sm mb-6 leading-relaxed">
+                    O usuário perderá acesso ao sistema. Você poderá reativá-lo depois.
+                </p>
+                <div class="flex gap-3">
+                    <button id="deactivateCancelBtn" class="flex-1 px-4 py-3 border border-gray-200 text-gray-600 font-bold rounded-xl hover:bg-gray-50 transition text-sm">
+                        Cancelar
+                    </button>
+                    <button id="deactivateConfirmBtn" class="flex-1 px-4 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition text-sm">
+                        Desativar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-8 right-8 bg-gray-900 text-white px-6 py-3.5 rounded-xl shadow-2xl transform translate-y-20 opacity-0 transition-all duration-500 z-50 flex items-center space-x-3 border border-white/10">
+        <div id="toastIcon" class="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-check text-xs"></i>
+        </div>
+        <span id="toastMsg" class="font-medium">Cadastrado com sucesso!</span>
+    </div>
+
+    <script>
+        // --- Tab switching ---
+        function switchTab(tab) {
+            const isAlunos = tab === 'alunos';
+            document.getElementById('panelAlunos').classList.toggle('hidden', !isAlunos);
+            document.getElementById('panelDocentes').classList.toggle('hidden', isAlunos);
+
+            const tabA = document.getElementById('tabAlunos');
+            const tabD = document.getElementById('tabDocentes');
+
+            if (isAlunos) {
+                tabA.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
+                tabA.classList.remove('text-gray-500');
+                tabD.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
+                tabD.classList.add('text-gray-500');
+            } else {
+                tabD.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
+                tabD.classList.remove('text-gray-500');
+                tabA.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
+                tabA.classList.add('text-gray-500');
+            }
+        }
+
+        // --- Add aluno ---
+        const avatarColors = [
+            'bg-blue-100 text-blue-600', 'bg-purple-100 text-purple-600',
+            'bg-emerald-100 text-emerald-600', 'bg-orange-100 text-orange-600',
+            'bg-pink-100 text-pink-600', 'bg-teal-100 text-teal-600',
+        ];
+        let colorIdx = 0;
+
+        function getInitials(name) {
+            return name.trim().split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+        }
+
+        function addAluno() {
+            const nome    = document.getElementById('alunoNome').value.trim();
+            const email   = document.getElementById('alunoEmail').value.trim();
+            const tg      = document.getElementById('alunoTelegram').value.trim();
+            const turno   = document.getElementById('alunoTurno').value;
+            const errEl   = document.getElementById('alunoFormError');
+
+            if (!nome || !email || !tg || !turno) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            const color = avatarColors[colorIdx % avatarColors.length];
+            colorIdx++;
+
+            const initials = getInitials(nome);
+            const newItem = document.createElement('div');
+            newItem.className = 'list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition';
+            newItem.dataset.name = nome;
+            newItem.innerHTML = `
+                <div class="w-9 h-9 ${color} rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">${initials}</div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-semibold text-gray-800 text-sm truncate">${nome}</p>
+                    <p class="text-xs text-gray-400 truncate">@${tg} · ${turno}</p>
+                </div>
+                <div class="flex items-center space-x-1">
+                    <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">Ativo</span>
+                    <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50"><i class="fas fa-pen text-xs"></i></button>
+                    <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50"><i class="fas fa-ban text-xs"></i></button>
+                </div>
+            `;
+
+            const list = document.getElementById('alunoList');
+            list.prepend(newItem);
+            newItem.style.opacity = '0';
+            setTimeout(() => { newItem.style.transition = 'opacity 0.3s'; newItem.style.opacity = '1'; }, 10);
+
+            // Clear form
+            ['alunoNome', 'alunoEmail', 'alunoTelegram'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('alunoTurno').value = '';
+
+            // Update count
+            const count = list.querySelectorAll('.list-item').length;
+            document.getElementById('alunoCount').textContent = count;
+
+            showToast(`${nome} cadastrado com sucesso!`, 'success');
+        }
+
+        // --- Add docente ---
+        function addDocente() {
+            const nome   = document.getElementById('docenteNome').value.trim();
+            const email  = document.getElementById('docenteEmail').value.trim();
+            const tg     = document.getElementById('docenteTelegram').value.trim();
+            const papel  = document.getElementById('docentePapel').value;
+            const errEl  = document.getElementById('docenteFormError');
+
+            if (!nome || !email || !tg || !papel) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            const color = avatarColors[colorIdx % avatarColors.length];
+            colorIdx++;
+            const initials = getInitials(nome);
+
+            const newItem = document.createElement('div');
+            newItem.className = 'list-item p-4 flex items-center space-x-4 hover:bg-gray-50 transition';
+            newItem.dataset.name = nome;
+            newItem.innerHTML = `
+                <div class="w-9 h-9 ${color} rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">${initials}</div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center space-x-2">
+                        <p class="font-semibold text-gray-800 text-sm">${nome}</p>
+                        <span class="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded font-medium">${papel}</span>
+                    </div>
+                    <p class="text-xs text-gray-400">@${tg} · 0 atendimentos em Abril</p>
+                </div>
+                <div class="flex items-center space-x-1">
+                    <a href="dashboard-docente.html" class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50 text-xs"><i class="fas fa-calendar-alt"></i></a>
+                    <button class="p-1.5 text-gray-400 hover:text-blue-500 transition rounded-lg hover:bg-blue-50"><i class="fas fa-pen text-xs"></i></button>
+                    <button onclick="confirmDeactivate(this)" class="p-1.5 text-gray-400 hover:text-red-500 transition rounded-lg hover:bg-red-50"><i class="fas fa-ban text-xs"></i></button>
+                </div>
+            `;
+
+            const list = document.getElementById('docenteList');
+            list.prepend(newItem);
+            newItem.style.opacity = '0';
+            setTimeout(() => { newItem.style.transition = 'opacity 0.3s'; newItem.style.opacity = '1'; }, 10);
+
+            ['docenteNome', 'docenteEmail', 'docenteTelegram'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('docentePapel').value = '';
+
+            const count = list.querySelectorAll('.list-item').length;
+            document.getElementById('docenteCount').textContent = count;
+
+            showToast(`${nome} cadastrado com sucesso!`, 'success');
+        }
+
+        // --- Filter list ---
+        function filterList(listId, query) {
+            const q = query.toLowerCase();
+            document.querySelectorAll(`#${listId} .list-item`).forEach(item => {
+                const name = (item.dataset.name || '').toLowerCase();
+                item.classList.toggle('hidden', !!q && !name.includes(q));
+            });
+        }
+
+        // --- Deactivate modal ---
+        const deactivateModal = document.getElementById('deactivateModal');
+        const deactivateModalContent = document.getElementById('deactivateModalContent');
+        let itemToDeactivate = null;
+
+        function confirmDeactivate(btn) {
+            itemToDeactivate = btn.closest('.list-item');
+            deactivateModal.classList.remove('hidden');
+            setTimeout(() => {
+                deactivateModalContent.classList.remove('scale-95', 'opacity-0');
+                deactivateModalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeDeactivateModal() {
+            deactivateModalContent.classList.remove('scale-100', 'opacity-100');
+            deactivateModalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => deactivateModal.classList.add('hidden'), 300);
+        }
+
+        document.getElementById('deactivateCancelBtn').addEventListener('click', closeDeactivateModal);
+        deactivateModal.addEventListener('click', e => { if (e.target === deactivateModal) closeDeactivateModal(); });
+
+        document.getElementById('deactivateConfirmBtn').addEventListener('click', () => {
+            if (itemToDeactivate) {
+                const statusBadge = itemToDeactivate.querySelector('.bg-emerald-100');
+                if (statusBadge) {
+                    statusBadge.className = 'text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-medium';
+                    statusBadge.textContent = 'Inativo';
+                }
+                closeDeactivateModal();
+                showToast('Usuário desativado.', 'warning');
+            }
+        });
+
+        // --- Toast ---
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            const icon  = document.getElementById('toastIcon');
+            document.getElementById('toastMsg').textContent = msg;
+            const colorMap = { success: 'bg-emerald-500', warning: 'bg-yellow-500', error: 'bg-red-500' };
+            icon.className = `w-8 h-8 ${colorMap[type] || 'bg-emerald-500'} rounded-full flex items-center justify-center flex-shrink-0`;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
